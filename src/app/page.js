@@ -12,9 +12,16 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Show skeleton for 4 seconds
-    const timer = setTimeout(() => setLoading(false), 4000);
-    return () => clearTimeout(timer);
+    const hasVisited = sessionStorage.getItem('shakescake_first_load');
+    if (hasVisited) {
+      setLoading(false);
+    } else {
+      const timer = setTimeout(() => {
+        setLoading(false);
+        sessionStorage.setItem('shakescake_first_load', 'true');
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   if (loading) {

@@ -1721,7 +1721,8 @@ input:checked + .toggle-slider:before {
   background: var(--color-white);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table-header {
@@ -1734,6 +1735,7 @@ input:checked + .toggle-slider:before {
 
 .data-table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
 }
 
@@ -2025,7 +2027,22 @@ input:checked + .toggle-slider:before {
 
 @media (max-width: 479px) {
   .product-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+  }
+
+  /* Make sure product cards look good when squeezed into 2 columns */
+  .product-card {
+    border-radius: var(--radius-md);
+  }
+  .product-card-body {
+    padding: var(--space-sm);
+  }
+  .product-card-title {
+    font-size: 0.9rem;
+  }
+  .product-img {
+    height: 140px;
   }
 
   .hero-cta .btn { width: 100%; }

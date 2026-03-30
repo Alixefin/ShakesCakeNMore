@@ -107,8 +107,22 @@ export default function CheckoutPage() {
                     <span>{item.quantity}</span>
                     <button onClick={() => updateQuantity(item._id, item.quantity + 1)}>+</button>
                   </div>
-                  <div style={{ minWidth: 80, textAlign: 'right', fontWeight: 700 }}>
-                    {formatNaira(item.price * item.quantity)}
+                  <div style={{ minWidth: 80, textAlign: 'right' }}>
+                    <div style={{ fontWeight: 700 }}>
+                      {(() => {
+                        let itemTotal = item.price * item.quantity;
+                        if (item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount) {
+                          const discountMultipliers = Math.floor(item.quantity / item.discountMinQuantity);
+                          itemTotal -= (item.discountAmount * discountMultipliers);
+                        }
+                        return formatNaira(itemTotal);
+                      })()}
+                    </div>
+                    {item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount ? (
+                      <div style={{ fontSize: '0.75rem', color: 'var(--color-success)', fontWeight: 600, marginTop: 4 }}>
+                        Save {formatNaira(Math.floor(item.quantity / item.discountMinQuantity) * item.discountAmount)}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               ))}

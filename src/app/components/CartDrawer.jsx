@@ -83,7 +83,21 @@ export default function CartDrawer() {
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8 }}>{formatNaira(item.price * item.quantity)}</div>
+                  <div style={{ fontWeight: 700, marginBottom: 4 }}>
+                    {(() => {
+                      let itemTotal = item.price * item.quantity;
+                      if (item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount) {
+                        const discountMultipliers = Math.floor(item.quantity / item.discountMinQuantity);
+                        itemTotal -= (item.discountAmount * discountMultipliers);
+                      }
+                      return formatNaira(itemTotal);
+                    })()}
+                  </div>
+                  {item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount ? (
+                    <div style={{ fontSize: '0.75rem', color: 'var(--color-success)', fontWeight: 600, marginBottom: 6 }}>
+                      - {formatNaira(Math.floor(item.quantity / item.discountMinQuantity) * item.discountAmount)} off
+                    </div>
+                  ) : null}
                   <button className="cart-drawer-item-remove" onClick={() => removeFromCart(item._id)}>
                     Remove
                   </button>

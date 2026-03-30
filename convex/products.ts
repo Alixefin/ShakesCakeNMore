@@ -60,6 +60,9 @@ export const create = mutation({
     imageId: v.optional(v.id("_storage")),
     isAvailable: v.boolean(),
     stockCount: v.optional(v.number()),
+    hasQuantityDiscount: v.optional(v.boolean()),
+    discountMinQuantity: v.optional(v.number()),
+    discountAmount: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db.query("products").collect();
@@ -82,6 +85,9 @@ export const update = mutation({
     imageId: v.optional(v.id("_storage")),
     isAvailable: v.optional(v.boolean()),
     stockCount: v.optional(v.number()),
+    hasQuantityDiscount: v.optional(v.boolean()),
+    discountMinQuantity: v.optional(v.number()),
+    discountAmount: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const { id, ...fields } = args;

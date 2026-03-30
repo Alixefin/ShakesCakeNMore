@@ -3,11 +3,25 @@ export function formatWhatsAppMessage(cartItems, customerInfo, settings) {
   const currency = settings?.currencySymbol || '₦';
 
   const itemLines = cartItems.map(item => {
-    const total = item.price * item.quantity;
-    return `${item.quantity}x ${item.name} — ${currency}${total.toLocaleString()}`;
+    let total = item.price * item.quantity;
+    let savedMsg = '';
+    if (item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount) {
+      const discountMultipliers = Math.floor(item.quantity / item.discountMinQuantity);
+      const savedAmount = item.discountAmount * discountMultipliers;
+      total -= savedAmount;
+      savedMsg = ` (Bundle Saver: -${currency}${savedAmount.toLocaleString()})`;
+    }
+    return `${item.quantity}x ${item.name} — ${currency}${total.toLocaleString()}${savedMsg}`;
   });
 
-  const grandTotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const grandTotal = cartItems.reduce((sum, item) => {
+    let itemTotal = item.price * item.quantity;
+    if (item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount) {
+      const discountMultipliers = Math.floor(item.quantity / item.discountMinQuantity);
+      itemTotal -= (item.discountAmount * discountMultipliers);
+    }
+    return sum + itemTotal;
+  }, 0);
 
   const parts = [
     `🎂 NEW ORDER — ${businessName}`,

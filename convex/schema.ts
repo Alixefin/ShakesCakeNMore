@@ -10,6 +10,9 @@ export default defineSchema({
     imageId: v.optional(v.id("_storage")),
     isAvailable: v.boolean(),
     stockCount: v.optional(v.number()),
+    hasQuantityDiscount: v.optional(v.boolean()),
+    discountMinQuantity: v.optional(v.number()),
+    discountAmount: v.optional(v.number()),
     displayOrder: v.number(),
     createdAt: v.number(),
   }).index("by_category", ["category"])

@@ -78,7 +78,14 @@ export function CartProvider({ children }) {
     dispatch({ type: 'CLEAR_CART' });
   };
 
-  const cartTotal = state.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const cartTotal = state.items.reduce((sum, item) => {
+    let itemTotal = item.price * item.quantity;
+    if (item.hasQuantityDiscount && item.discountMinQuantity && item.quantity >= item.discountMinQuantity && item.discountAmount) {
+      const discountMultipliers = Math.floor(item.quantity / item.discountMinQuantity);
+      itemTotal -= (item.discountAmount * discountMultipliers);
+    }
+    return sum + itemTotal;
+  }, 0);
   const cartCount = state.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (

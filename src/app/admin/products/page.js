@@ -26,13 +26,14 @@ export default function ProductManagerPage() {
   const [categoryError, setCategoryError] = useState('');
 
   const [form, setForm] = useState({
-    name: '', description: '', price: '', category: '', isAvailable: true, stockCount: '', imageId: null
+    name: '', description: '', price: '', category: '', isAvailable: true, stockCount: '', imageId: null,
+    hasQuantityDiscount: false, discountMinQuantity: '', discountAmount: ''
   });
 
   const logoSrc = settings?.logoUrl || '/default-logo.svg';
 
   const resetForm = () => {
-    setForm({ name: '', description: '', price: '', category: '', isAvailable: true, stockCount: '', imageId: null });
+    setForm({ name: '', description: '', price: '', category: '', isAvailable: true, stockCount: '', imageId: null, hasQuantityDiscount: false, discountMinQuantity: '', discountAmount: '' });
     setEditingId(null);
   };
 
@@ -53,6 +54,9 @@ export default function ProductManagerPage() {
       isAvailable: product.isAvailable,
       stockCount: product.stockCount != null ? String(product.stockCount) : '',
       imageId: product.imageId || null,
+      hasQuantityDiscount: product.hasQuantityDiscount || false,
+      discountMinQuantity: product.discountMinQuantity ? String(product.discountMinQuantity) : '',
+      discountAmount: product.discountAmount ? String(product.discountAmount) : '',
     });
     setEditingId(product._id);
     setShowModal(true);
@@ -99,6 +103,9 @@ export default function ProductManagerPage() {
       isAvailable: form.isAvailable,
       stockCount: form.stockCount ? Number(form.stockCount) : undefined,
       imageId: form.imageId || undefined,
+      hasQuantityDiscount: form.hasQuantityDiscount,
+      discountMinQuantity: form.hasQuantityDiscount && form.discountMinQuantity ? Number(form.discountMinQuantity) : undefined,
+      discountAmount: form.hasQuantityDiscount && form.discountAmount ? Number(form.discountAmount) : undefined,
     };
 
     try {
@@ -230,6 +237,33 @@ export default function ProductManagerPage() {
                     <label>Stock Count</label>
                     <input type="number" value={form.stockCount} onChange={e => setForm({...form, stockCount: e.target.value})} placeholder="Leave empty for unlimited" min="0" />
                   </div>
+                </div>
+
+                {/* Quantity Discount Setup */}
+                <div className="form-group">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--color-bg-warm)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                    <div>
+                      <strong style={{ display: 'block', fontSize: '0.95rem' }}>Quantity Discount</strong>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--color-gray-500)' }}>Offer a bundled discount (e.g., Buy 2, Save ₦100)</span>
+                    </div>
+                    <label className="toggle-switch" style={{ marginBottom: 0 }}>
+                      <input type="checkbox" checked={form.hasQuantityDiscount} onChange={(e) => setForm({...form, hasQuantityDiscount: e.target.checked})} />
+                      <span className="toggle-slider" />
+                    </label>
+                  </div>
+                  
+                  {form.hasQuantityDiscount && (
+                    <div className="form-row" style={{ marginTop: 'var(--space-md)' }}>
+                      <div className="form-group">
+                        <label>Trigger Quantity *</label>
+                        <input type="number" value={form.discountMinQuantity} onChange={e => setForm({...form, discountMinQuantity: e.target.value})} placeholder="e.g. 2" required={form.hasQuantityDiscount} min="2" />
+                      </div>
+                      <div className="form-group">
+                        <label>Discount Amount (₦) *</label>
+                        <input type="number" value={form.discountAmount} onChange={e => setForm({...form, discountAmount: e.target.value})} placeholder="e.g. 100" required={form.hasQuantityDiscount} min="1" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Category *</label>
